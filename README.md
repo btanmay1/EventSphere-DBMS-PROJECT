@@ -51,11 +51,3 @@ Or using SQL*Plus:
 sqlplus user/password@//host:1521/service @eventsphere_complete.sql
 ```
 
-## Bug Fixes (v1.1)
-
-| # | Severity | Location | Issue | Fix |
-|---|----------|----------|-------|-----|
-| 1 | Critical | `checkin_attendee` | `Tickets.checked_in_by` FK points to `Users(user_id)` but stored `volunteer_id` — caused ORA-02291 | Resolve `user_id` from `Volunteers` before storing |
-| 2 | Moderate | `buy_resale_ticket` | Direct DML bypassed `available_seats` accounting; `trg_prevent_overbook` would reject the new booking | Added explicit `+1`/`-1` seat updates around the INSERT |
-| 3 | Minor | `approve_host_role` | Only accepted `'approve'`; `'approved'` silently fell to reject branch | Check accepts both `'approve'` and `'approved'` |
-| 4 | Minor | `trg_dynamic_price_log` | Division by `total_seats` had no `NULLIF` guard | Added `NULLIF(:NEW.total_seats, 0)` |
