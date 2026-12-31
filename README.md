@@ -1,53 +1,49 @@
-# EventSphere — Oracle Database
+# EventSphere
 
-Oracle-compatible SQL schema, PL/SQL procedures, triggers, views, and seed data for the **EventSphere** event management platform.
+**A complete database for booking events: tickets, changing prices, waitlists, resale and parking.**
 
-## Features
+![Oracle](https://img.shields.io/badge/Oracle-C74634?style=flat-square) ![PL/SQL](https://img.shields.io/badge/PL%2FSQL-C74634?style=flat-square)
 
-- Multi-district event discovery (public, restricted, private, date_request modes)
-- Dynamic pricing with occupancy-based price adjustments and full price history
-- Ticket resale marketplace
-- Companion & date-request social layer
-- Parking slot management per event
-- Food options per booking
-- Volunteer assignment and check-in/check-out flow
-- Waitlist with automatic promotion on cancellation
-- Host role request & admin approval workflow
-- Payment tracking with audit log and refunds
+## What happens when someone books
 
-## Contents
+```mermaid
+flowchart LR
+    U([User books]) --> S{Seats left?}
+    S -->|yes| P[Price for<br/>current demand]
+    P --> T[Ticket, payment<br/>and parking]
+    S -->|no| W[Waitlist]
+    T --> C[User cancels]
+    C --> R[Refund]
+    C --> N[Next in line<br/>gets the seat]
+    W --> N
+    T --> X[Resell the ticket]
+```
 
-| File | Description |
-|------|-------------|
-| `eventsphere_complete.sql` | Full schema, indexes, views, procedures, triggers, functions, seed data, and demo script |
+## Core tables
 
-## Schema Overview
+```mermaid
+erDiagram
+    USERS ||--o{ BOOKINGS : makes
+    EVENTS ||--o{ BOOKINGS : receives
+    VENUES ||--o{ EVENTS : hosts
+    BOOKINGS ||--o{ TICKETS : contains
+    BOOKINGS ||--o{ PAYMENTS : "paid by"
+    TICKETS ||--o{ TICKET_LISTINGS : "resold as"
+    EVENTS ||--o{ WAITLIST : has
+    EVENTS ||--o{ PRICE_HISTORY : logs
+```
 
-**28 tables** including: Districts, Users, Interests, Venues, Categories, Events, EventTags, Invites, EventRequests, Bookings, Tickets, Payments, Waitlist, CompanionRequests, DateRequests, DateApplications, Notifications, PaymentAuditLog, ParkingSlots, BookingParkingSlot, FoodOptions, BookingFoodOptions, Volunteers, BookingVolunteer, TicketListings, PriceHistory, Refunds, UserInterests
+## Inside one SQL file
 
-**17 stored procedures:** `request_host_role`, `approve_host_role`, `create_event`, `publish_event`, `book_event`, `cancel_booking`, `approve_request`, `generate_invite`, `post_date_request`, `apply_date_request`, `select_date_match`, `list_ticket_for_resale`, `buy_resale_ticket`, `checkin_attendee`, `checkout_attendee`, `post_companion_request`, `match_companion`
+| 28 tables | 17 procedures | 7 triggers | 8 views | 5 functions |
+|:-:|:-:|:-:|:-:|:-:|
+| with sample data | book, cancel, resell, check in | stop overbooking, log prices | ready-made reports | seats left, current price |
 
-**7 triggers:** overbooking prevention, event auto-completion, invite validation, payment audit log, event cancellation cascade, dynamic price logging, parking slot release
+## Run it
 
-**5 utility functions:** `get_available_seats`, `has_booked`, `get_waitlist_position`, `get_current_price`, `get_available_parking`
-
-**15 analytical queries** covering revenue, engagement, waitlist depth, no-shows, parking utilisation, food popularity, and resale premiums
-
-## Requirements
-
-- Oracle Database 12c or later (uses `GENERATED ALWAYS AS IDENTITY`, `FETCH FIRST N ROWS ONLY`)
-- `SET SERVEROUTPUT ON` for the demo script output
-
-## Installation
+Needs Oracle Database 12c or later.
 
 ```sql
--- Run as a DBA or a user with CREATE TABLE / CREATE PROCEDURE privileges
+SET SERVEROUTPUT ON
 @eventsphere_complete.sql
 ```
-
-Or using SQL*Plus:
-
-```bash
-sqlplus user/password@//host:1521/service @eventsphere_complete.sql
-```
-
