@@ -6,32 +6,11 @@
 
 ## What happens when someone books
 
-```mermaid
-flowchart LR
-    U([User books]) --> S{Seats left?}
-    S -->|yes| P[Price for<br/>current demand]
-    P --> T[Ticket, payment<br/>and parking]
-    S -->|no| W[Waitlist]
-    T --> C[User cancels]
-    C --> R[Refund]
-    C --> N[Next in line<br/>gets the seat]
-    W --> N
-    T --> X[Resell the ticket]
-```
+<p align="center"><img src="docs/diagrams/what-happens-when-someone-books.png" alt="What happens when someone books: User books, Seats left?, Price for current demand, Ticket, payment and parking, Waitlist, User cancels, Refund, Next in line gets the seat, Resell the ticket" width="784"></p>
 
 ## Core tables
 
-```mermaid
-erDiagram
-    USERS ||--o{ BOOKINGS : makes
-    EVENTS ||--o{ BOOKINGS : receives
-    VENUES ||--o{ EVENTS : hosts
-    BOOKINGS ||--o{ TICKETS : contains
-    BOOKINGS ||--o{ PAYMENTS : "paid by"
-    TICKETS ||--o{ TICKET_LISTINGS : "resold as"
-    EVENTS ||--o{ WAITLIST : has
-    EVENTS ||--o{ PRICE_HISTORY : logs
-```
+<p align="center"><img src="docs/diagrams/core-tables.png" alt="Core tables: " width="784"></p>
 
 ## Inside one SQL file
 

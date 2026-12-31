@@ -1,0 +1,9 @@
+erDiagram
+    USERS ||--o{ BOOKINGS : makes
+    EVENTS ||--o{ BOOKINGS : receives
+    VENUES ||--o{ EVENTS : hosts
+    BOOKINGS ||--o{ TICKETS : contains
+    BOOKINGS ||--o{ PAYMENTS : "paid by"
+    TICKETS ||--o{ TICKET_LISTINGS : "resold as"
+    EVENTS ||--o{ WAITLIST : has
+    EVENTS ||--o{ PRICE_HISTORY : logs

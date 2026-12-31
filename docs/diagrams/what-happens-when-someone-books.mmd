@@ -1,0 +1,10 @@
+flowchart LR
+    U([User books]) --> S{Seats left?}
+    S -->|yes| P[Price for<br/>current demand]
+    P --> T[Ticket, payment<br/>and parking]
+    S -->|no| W[Waitlist]
+    T --> C[User cancels]
+    C --> R[Refund]
+    C --> N[Next in line<br/>gets the seat]
+    W --> N
+    T --> X[Resell the ticket]
